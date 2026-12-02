@@ -425,3 +425,60 @@ Status: Initial architecture baseline
 The architecture defines the foundation for subsequent platform implementation.
 
 Application-level capabilities, sample business features, and testing infrastructure will be developed incrementally.
+
+## Application & Core Foundation
+
+The application foundation provides the essential infrastructure required to develop and integrate independent business features.
+
+### Application Composition
+
+The App Layer is responsible for composing application providers, routing, layouts, navigation, and feature modules.
+
+The application uses React Router in Declarative Mode with BrowserRouter, Routes, Route, and Outlet.
+
+### Authentication
+
+Authentication state is managed by Zustand.
+
+- Access tokens and user information are stored in memory.
+- AuthGuard protects authenticated routes.
+- GuestGuard protects guest-only routes.
+- Session changes trigger query cache cleanup.
+- Authentication persistence and token refresh are deferred until backend integration.
+
+### HTTP Infrastructure
+
+A centralized Axios instance provides environment-based configuration, authorization headers, request timeout, response interception, and error normalization.
+
+Feature-specific API definitions remain within their respective feature modules.
+
+The authenticated HTTP client is restricted to the configured API origin.
+
+### Application Layouts
+
+The application provides two reusable layouts:
+
+- MainLayout: authenticated application shell with header, sidebar, breadcrumb, content, and footer.
+- AuthLayout: dedicated layout for authentication pages.
+
+Feature pages are rendered through nested routes and Outlet without importing application layouts directly.
+
+### Navigation
+
+Navigation configuration is managed centrally within the App Layer.
+
+Active navigation items and breadcrumbs are derived from the current URL.
+
+### Loading and Error Handling
+
+React.lazy and Suspense provide route-level code splitting and loading states.
+
+React Error Boundaries handle rendering failures. API errors are normalized and handled through the HTTP infrastructure and feature-level server state management.
+
+### Current Limitations
+
+- Authentication is currently demonstrated using development-only mock sessions.
+- Real backend authentication and authorization are not implemented.
+- Role-based navigation and permission management are outside the current scope.
+- Session persistence and refresh token handling require a backend contract.
+- Automated testing and sample feature implementation are scheduled for subsequent development phases.

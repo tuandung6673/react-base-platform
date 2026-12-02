@@ -1,7 +1,7 @@
-import axios from 'axios';
 import { useAuthStore } from '@/core/auth/auth.store';
 import { env } from '@/core/config/env';
 import { normalizeError } from '@/core/error/normalize-error';
+import axios from 'axios';
 
 export const httpClient = axios.create({
   baseURL: env.apiBaseUrl,
@@ -13,10 +13,20 @@ export const httpClient = axios.create({
 
 // Request Interceptor
 httpClient.interceptors.request.use((config) => {
+  const trustedOrigin = new URL(env.apiBaseUrl).origin;
+
+  const requestOrigin = new URL(config.url ?? '', config.baseURL ?? env.apiBaseUrl).origin;
+
+  if (requestOrigin !== trustedOrigin) {
+    throw new Error('HTTP Client only supports the configured API origin');
+  }
+
   const accessToken = useAuthStore.getState().accessToken;
+
   if (accessToken) {
     config.headers.set('Authorization', `Bearer ${accessToken}`);
   }
+
   return config;
 });
 
