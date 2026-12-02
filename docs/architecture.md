@@ -273,15 +273,31 @@ UI components should receive data and event handlers through props rather than d
 
 Avoid unnecessary service or repository abstractions when feature API functions are sufficient.
 
-## 11. Routing Strategy
+## 11. Routing
 
-The App Layer owns the global router and application layouts.
+The application uses React Router in Declarative Mode with BrowserRouter, Routes, and Route.
 
-Each feature may define and export its own route configuration.
+The App Layer owns the root router, application layouts, and route guards.
 
-The App Layer composes feature routes through their public APIs.
+Each feature owns its route definitions.
 
-Authentication guards and application-wide navigation behavior are managed at the application level using core authentication capabilities.
+Feature routes are exposed through the feature's public API (index.ts).
+
+The App Router explicitly composes feature routes using JSX.
+
+Protected routes are managed by AuthGuard.
+
+Guest-only routes are managed by GuestGuard.
+
+Nested routes and layouts use Outlet.
+
+Route-level code splitting is implemented using React.lazy and Suspense.
+
+Rendering errors are handled by React Error Boundaries.
+
+Server state and API lifecycle management are handled by TanStack Query.
+
+Data Router APIs, including createBrowserRouter, loaders, and actions, are outside the scope of Architecture v1.0.
 
 ## 12. Styling Strategy
 
