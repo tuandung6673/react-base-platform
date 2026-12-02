@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useAuthStore } from '@/core/auth/auth.store';
 import { env } from '@/core/config/env';
+import { normalizeError } from '@/core/error/normalize-error';
 
 export const httpClient = axios.create({
   baseURL: env.apiBaseUrl,
@@ -30,6 +31,6 @@ httpClient.interceptors.response.use(
         clearSession();
       }
     }
-    return Promise.reject(error);
+    return Promise.reject(normalizeError(error));
   },
 );
