@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuthStore } from '@/core/auth/auth.store';
-import { AppError } from '@/core/error/app-error';
+import { assertActiveSession, isActiveSession } from '@/core/auth/session-scope';
 import { updateUser } from '../api/users.api';
 import { usersQueryKeys } from '../query-keys';
 import type { UpdateUserRequest } from '../types';
 
 interface UpdateUserVariables {
+  /** Session that started the operation, captured at the user action. */
+  sessionId: string;
   id: string;
   payload: UpdateUserRequest;
 }
@@ -13,23 +14,16 @@ interface UpdateUserVariables {
 export function useUpdateUser() {
   const queryClient = useQueryClient();
   return useMutation({
-    onMutate: () => {
-      const { sessionId, status } = useAuthStore.getState();
-      if (status !== 'authenticated' || sessionId === null) {
-        throw new AppError('Authentication is required.', {
-          kind: 'http',
-          status: 401,
-        });
-      }
-      return { sessionId };
+    mutationFn: ({ sessionId, id, payload }: UpdateUserVariables) => {
+      assertActiveSession(sessionId);
+      return updateUser(id, payload);
     },
-    mutationFn: ({ id, payload }: UpdateUserVariables) => updateUser(id, payload),
-    onSuccess: async (_, __, context) => {
-      if (!context || useAuthStore.getState().sessionId !== context.sessionId) {
+    onSuccess: async (_, { sessionId }) => {
+      if (!isActiveSession(sessionId)) {
         return;
       }
       await queryClient.invalidateQueries({
-        queryKey: usersQueryKeys.lists(context.sessionId),
+        queryKey: usersQueryKeys.lists(sessionId),
       });
     },
   });

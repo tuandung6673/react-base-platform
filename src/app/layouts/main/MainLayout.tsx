@@ -1,5 +1,6 @@
 import { env } from '@/core/config/env';
-import { Drawer, Flex, Grid, Layout, Spin } from 'antd';
+import { PageLoader } from '@/shared/ui/page-loader/PageLoader';
+import { Drawer, Grid, Layout } from 'antd';
 import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router';
 import { AppBreadcrumb } from './components/AppBreadcrumb';
@@ -76,13 +77,7 @@ export function MainLayout() {
           </div>
 
           <div className={styles.pageContent}>
-            <Suspense
-              fallback={
-                <Flex align="center" justify="center" className={styles.loading}>
-                  <Spin size="large" />
-                </Flex>
-              }
-            >
+            <Suspense fallback={<PageLoader minHeight={240} />}>
               <Outlet />
             </Suspense>
           </div>

@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
   // Ignore generated files
-  globalIgnores(['dist/', 'coverage/', '.husky/_/']),
+  globalIgnores(['dist/', 'coverage/', '.husky/_/', 'public/mockServiceWorker.js']),
   // JavaScript and TypeScript rules
   {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],
@@ -37,10 +37,17 @@ export default defineConfig([
   },
   // React application
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     languageOptions: {
       globals: globals.browser,
+    },
+  },
+  // Test files and test-only helpers are never hot-reloaded
+  {
+    files: ['**/*.test.{ts,tsx}', '**/*.test-utils.tsx', 'tests/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
   // Node.js configuration files

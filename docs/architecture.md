@@ -1,484 +1,289 @@
-# React Base Platform – Architecture v1.0
+# React Base Platform – Kiến trúc v1.0
 
-## 1. Overview
+Tài liệu phiên bản 1.0 (mốc kiến trúc, không phải tag release). Tài liệu này mô tả những gì đã được triển khai trong repository. Các mục đánh dấu **tương lai** cần backend thật hoặc một quyết định sau này.
 
-React Base Platform is a reusable frontend foundation designed to accelerate the development of React applications while maintaining consistency, scalability, maintainability, and modularity.
+## 1. Tổng quan
 
-The platform provides a standardized project structure, technology stack, development conventions, and application-level capabilities that can be reused across multiple projects.
+React Base Platform là nền tảng frontend có thể tái sử dụng cho các ứng dụng React. Nền tảng cung cấp cấu trúc dự án, bộ công nghệ, quy ước và các năng lực cấp ứng dụng để dự án mới có thể bắt đầu từ đó.
 
-### Objectives
+Mục tiêu:
 
-- Reduce project initialization time.
-- Standardize frontend architecture and coding conventions.
-- Improve code maintainability and reusability.
-- Enable independent feature development and testing.
-- Minimize unnecessary dependencies between business modules.
-- Support AI-assisted development.
-- Avoid premature abstraction and over-engineering.
+- Giảm thời gian khởi tạo dự án.
+- Chuẩn hóa kiến trúc frontend và quy ước viết code.
+- Giữ các module nghiệp vụ độc lập, dễ bảo trì và dễ test.
+- Hỗ trợ phát triển có AI trợ giúp bằng các quy tắc rõ ràng, có tài liệu.
+- Tránh trừu tượng hóa sớm và thiết kế quá mức.
 
-## 2. Architecture Style
+## 2. Phong cách kiến trúc
 
-The platform adopts a **Modular Monolith Architecture** with feature-based organization.
+Nền tảng là một **Modular Monolith**: một ứng dụng frontend duy nhất, build và deploy như một khối, nhưng mã nguồn được tổ chức thành các tầng (layer) và các feature nghiệp vụ độc lập.
 
-The application is developed and deployed as a single frontend application while its source code is organized into independent business modules and architectural layers.
+Lý do:
 
-### Design Rationale
+- Trách nhiệm và ranh giới rõ ràng mà không tốn chi phí vận hành của micro-frontend.
+- Một lần build, một lần deploy, một cây dependency.
+- Feature có thể được thêm, gỡ bỏ hoặc test riêng; cấu trúc phát triển dần theo nhu cầu.
 
-- Clear separation of responsibilities.
-- Independent business modules.
-- Simple development and deployment processes.
-- Reduced architectural complexity.
-- Suitable for incremental application growth.
-- No unnecessary micro-frontend infrastructure.
+## 3. Bộ công nghệ
 
-## 3. Technology Stack
+| Hạng mục        | Công nghệ                       |
+| --------------- | ------------------------------- |
+| Framework       | React 19                        |
+| Công cụ build   | Vite 8                          |
+| Ngôn ngữ        | TypeScript 6 (strict)           |
+| Thư viện UI     | Ant Design 6                    |
+| Routing         | React Router 8 (declarative)    |
+| Client state    | Zustand 5                       |
+| Server state    | TanStack Query 5                |
+| HTTP client     | Axios 1                         |
+| Form            | React Hook Form 7               |
+| Validate schema | Zod 4                           |
+| Styling         | SCSS và CSS Modules             |
+| Mock API        | MSW 3                           |
+| Testing         | Vitest 5, React Testing Library |
+| Chất lượng code | ESLint, Prettier, EditorConfig  |
+| Git hooks       | Husky, lint-staged              |
 
-| Category               | Technology            |
-| ---------------------- | --------------------- |
-| Framework              | React                 |
-| Build Tool             | Vite                  |
-| Language               | TypeScript            |
-| UI Library             | Ant Design            |
-| Routing                | React Router          |
-| Client State           | Zustand               |
-| Server State           | TanStack Query        |
-| HTTP Client            | Axios                 |
-| Form Management        | React Hook Form       |
-| Schema Validation      | Zod                   |
-| Styling                | SCSS and CSS Modules  |
-| Unit Testing           | Vitest                |
-| Component Testing      | React Testing Library |
-| Code Quality           | ESLint                |
-| Code Formatting        | Prettier              |
-| Editor Consistency     | EditorConfig          |
-| Git Hooks              | Husky                 |
-| Staged File Validation | lint-staged           |
+Đa ngôn ngữ (i18n) được hoãn lại cho đến khi có yêu cầu cụ thể.
 
-The technology stack represents the selected platform foundation. Individual capabilities are implemented incrementally.
+## 4. Cấu trúc dự án
 
-Internationalization is deferred until a concrete requirement arises.
-
-## 4. Project Structure
-
-Target architecture:
+Cấu trúc thực tế (bỏ qua file sinh tự động):
 
 ```text
 src/
-├── app/
-│   ├── providers/
-│   ├── router/
-│   ├── layouts/
-│   ├── styles/
-│   └── App.tsx
-│
-├── core/
-│   ├── http/
-│   ├── auth/
-│   ├── config/
-│   └── error/
-│
+├── app/                       Tầng App (composition root)
+│   ├── App.tsx
+│   ├── ErrorFallback.tsx
+│   ├── providers/             AppProviders, query-client, session-lifecycle, antd-theme
+│   ├── router/                AppRouter, guards/ (AuthGuard, GuestGuard), pages/ (Login, Dashboard, NotFound)
+│   ├── layouts/               main/ (MainLayout, header, sidebar, breadcrumb, navigation), auth/ (AuthLayout)
+│   └── styles/global.scss
+├── core/                      Tầng Core
+│   ├── auth/                  auth.store, auth.types, session-scope
+│   ├── config/env.ts          Validate biến môi trường
+│   ├── error/                 AppError, normalizeError, ErrorBoundary
+│   └── http/http-client.ts    Axios instance và interceptor
 ├── features/
-│   └── users/
-│       ├── api/
-│       ├── components/
-│       ├── hooks/
-│       ├── pages/
-│       ├── types.ts
-│       ├── routes.tsx
-│       ├── users.test.tsx
-│       └── index.ts
-│
+│   └── users/                 Feature mẫu
+│       ├── api/  components/  hooks/  pages/  schemas/
+│       ├── types.ts  query-keys.ts  routes.tsx
+│       └── index.ts           Public API
 ├── shared/
-│   ├── ui/
-│   ├── hooks/
-│   └── utils/
-│
-└── main.tsx
+│   └── ui/page-loader/        PageLoader
+└── main.tsx                   Khởi động ứng dụng
+mocks/                         MSW handler và dữ liệu (development và test)
+tests/                         Setup và helper cho test
 ```
 
-This structure represents the target architecture rather than a mandatory set of directories.
+Test (`*.test.ts(x)`) đặt cạnh đối tượng được test. Thư mục chỉ được tạo khi cần; ví dụ `shared/hooks` và `shared/utils` hiện chưa có module nào.
 
-Directories and modules should be created only when they are required.
+## 5. Trách nhiệm của từng tầng
 
-## 5. Layer Responsibilities
+### 5.1 Tầng App
 
-### 5.1. App Layer
+Lắp ráp ứng dụng: providers, router gốc và guard, layout, navigation, style toàn cục, và tích hợp năng lực Core với các feature. Không chứa logic nghiệp vụ của feature.
 
-The App Layer is responsible for application composition and initialization.
+### 5.2 Tầng Core
 
-Responsibilities:
+Các năng lực cấp ứng dụng mà mọi feature đều dùng được: HTTP client, trạng thái xác thực và định danh session, cấu hình môi trường, mô hình lỗi và error boundary. Core không bao giờ import App hay Features.
 
-- Application providers.
-- Global routing configuration.
-- Application layouts.
-- Global styles.
-- Integration of core capabilities and business features.
+### 5.3 Tầng Features
 
-The App Layer should not contain feature-specific business logic.
+Mỗi feature là một module nghiệp vụ, sở hữu hàm API, type, schema, query key, hook, component, page, route và test của riêng nó. Feature công bố public API qua `index.ts` (hiện chỉ gồm route element). Feature không bao giờ import feature khác, kể cả qua public API.
 
-### 5.2. Core Layer
+### 5.4 Tầng Shared
 
-The Core Layer provides application-level capabilities.
+Code tái sử dụng, không phụ thuộc nghiệp vụ (component UI, hook chung, tiện ích). Shared chỉ import Shared và thư viện bên thứ ba; không biết gì về Core, App hay bất kỳ feature nào.
 
-Responsibilities:
+## 6. Quy tắc phụ thuộc
 
-- HTTP client configuration.
-- Authentication and session management.
-- Environment configuration.
-- Global error handling.
+| Nguồn \ Đích | App      | Core     | Features               | Shared   |
+| ------------ | -------- | -------- | ---------------------- | -------- |
+| App          | Cho phép | Cho phép | Chỉ qua public API     | Cho phép |
+| Core         | Cấm      | Cho phép | Cấm                    | Cho phép |
+| Features     | Cấm      | Cho phép | Chỉ trong cùng feature | Cho phép |
+| Shared       | Cấm      | Cấm      | Cấm                    | Cho phép |
 
-Core modules must remain independent of business features.
+Import thư viện bên thứ ba được phép ở mọi tầng. Cần tránh phụ thuộc vòng.
 
-### 5.3. Features Layer
+Các ngoại lệ nằm ngoài các tầng ứng dụng:
 
-The Features Layer contains independent business modules.
+- `mocks/` (hạ tầng development và test) import schema và type của feature Users để contract của mock không lệch khỏi feature. Code production không import `mocks/`, trừ `main.tsx` nạp `mocks/browser` bằng dynamic import và chỉ chạy ở development.
+- File test được phép import phần nội bộ của đối tượng được test và các helper trong `tests/`. Public API production không bị mở rộng chỉ để phục vụ test.
 
-Each feature owns its:
+### Sáu quy tắc bắt buộc
 
-- Business logic.
-- API integration.
-- Feature-specific components.
-- Hooks.
-- Pages.
-- Types.
-- Routes.
-- Tests.
+| #   | Quy tắc                                         | Code đáp ứng thế nào (bằng chứng)                                                                                                                                                      |
+| --- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Feature không phụ thuộc feature khác            | Hiện chỉ có một feature. `features/users` chỉ import `@/core/*`, module của chính nó (đường dẫn tương đối) và thư viện. `index.ts` chỉ export `usersRoutes`.                           |
+| 2   | Shared không chứa logic nghiệp vụ của feature   | `shared/ui/page-loader/PageLoader.tsx` chỉ import `antd`. Option role/status, format ngày và các thông báo nằm trong feature Users.                                                    |
+| 3   | Core chỉ chứa năng lực cấp ứng dụng             | `core/` gồm auth, session scope, env, HTTP, lỗi. Không file Core nào import App hay Features.                                                                                          |
+| 4   | Component UI không phụ thuộc API nghiệp vụ      | `UsersFilter`, `UsersTable`, `UserForm`, `UserFormModal` chỉ import antd, React, RHF, schema và type của feature. Chỉ `UsersPage` dùng hook; chỉ hook gọi `api/users.api.ts`.          |
+| 5   | Feature phát triển và test độc lập được         | Users có unit test, component test và test tích hợp trang dùng hook, API và HTTP client thật với MSW, không cần router của App hay feature khác.                                       |
+| 6   | Không trừu tượng hóa khi chưa có yêu cầu cụ thể | Không có lớp CRUD chung, repository, service, event bus hay wrapper antd. Chỉ `PageLoader` được tách ra (ba nơi dùng). Xem [Quyết định về tầng Shared](#13-quyết-định-về-tầng-shared). |
 
-Features must not directly depend on other features.
+## 7. Thiết kế feature và public API
 
-Each feature exposes its public interface through an index.ts file.
-
-### 5.4. Shared Layer
-
-The Shared Layer contains reusable, business-independent resources.
-
-Responsibilities:
-
-- Reusable UI components.
-- Generic React hooks.
-- Utility functions.
-
-Shared modules must not contain feature-specific business logic or depend on application-specific capabilities.
-
-## 6. Dependency Rules
-
-### Dependency Matrix
-
-| Source / Target | App       | Core      | Features          | Shared  |
-| --------------- | --------- | --------- | ----------------- | ------- |
-| App             | Allowed   | Allowed   | Public API only   | Allowed |
-| Core            | Forbidden | Allowed   | Forbidden         | Allowed |
-| Features        | Forbidden | Allowed   | Same feature only | Allowed |
-| Shared          | Forbidden | Forbidden | Forbidden         | Allowed |
-
-### Mandatory Rules
-
-1. Features must not directly depend on other features.
-2. Shared must not contain feature-specific business logic.
-3. Core must contain application-level capabilities.
-4. UI components must not directly depend on business APIs.
-5. Each feature must be independently developable and testable.
-6. Abstractions must not be introduced without a concrete requirement.
-
-Circular dependencies should be avoided across all layers.
-
-## 7. Feature Design
-
-Each feature represents a business domain or a cohesive business capability.
-
-### Feature Responsibilities
-
-| Directory / File | Responsibility                       |
-| ---------------- | ------------------------------------ |
-| api/             | Feature-specific API requests        |
-| components/      | Feature-specific UI components       |
-| hooks/           | Feature logic and data orchestration |
-| pages/           | Page-level composition               |
-| types.ts         | Feature-specific type definitions    |
-| routes.tsx       | Feature route definitions            |
-| index.ts         | Feature public API                   |
-| *.test.tsx       | Feature tests                        |
-
-Additional directories such as schemas/ or stores/ may be introduced when required.
-
-### Public API
-
-External consumers must access a feature through its public interface.
-
-Allowed:
+| Đường dẫn       | Trách nhiệm                                   |
+| --------------- | --------------------------------------------- |
+| `api/`          | Endpoint nghiệp vụ, dùng HTTP client của Core |
+| `components/`   | Component hiển thị (nhận props, gọi callback) |
+| `hooks/`        | Query, mutation, URL state                    |
+| `pages/`        | Điều phối ở cấp trang                         |
+| `schemas/`      | Zod schema (form, payload)                    |
+| `types.ts`      | Type và hằng số của domain                    |
+| `query-keys.ts` | Query key theo session                        |
+| `routes.tsx`    | Route element tải lazy                        |
+| `index.ts`      | Public API                                    |
 
 ```typescript
+// Được phép (tầng App)
 import { usersRoutes } from '@/features/users';
-```
 
-Forbidden:
-
-```typescript
+// Cấm: import sâu vào bên trong feature
 import { usersRoutes } from '@/features/users/routes';
 ```
 
-Feature internals should use relative imports.
+## 8. Quy ước import
 
-Features must not import another feature, even through its public API.
+- Import giữa các tầng dùng alias `@/`: `import { httpClient } from '@/core/http/http-client';`, `import { PageLoader } from '@/shared/ui/page-loader/PageLoader';`.
+- Import bên trong một feature dùng đường dẫn tương đối: `import { useUsers } from '../hooks/useUsers';`.
+- Import chỉ lấy type dùng `import type` (ESLint bắt buộc).
+- Không có file barrel nào ngoài `index.ts` của feature.
 
-## 8. Import Conventions
+## 9. Routing và providers
 
-Use the @/ alias for cross-layer imports.
-
-```typescript
-import { httpClient } from '@/core/http/http-client';
-import { formatDate } from '@/shared/utils/date';
+```text
+main.tsx
+└── ErrorBoundary (core) → App → AppProviders
+    ├── QueryClientProvider (app/providers/query-client.ts)
+    ├── ConfigProvider (antd theme) → antd App (message, modal)
+    └── AppRouter: BrowserRouter → Suspense(PageLoader) → Routes
+        ├── /            → Navigate tới /dashboard
+        ├── GuestGuard → AuthLayout → /login
+        ├── AuthGuard  → MainLayout (Suspense) → /dashboard, {usersRoutes}
+        └── *            → NotFoundPage
 ```
 
-Use relative imports for modules within the same feature.
+- Chỉ dùng React Router ở declarative mode (`BrowserRouter`, `Routes`, `Route`, `Outlet`). Data router, loader và action nằm ngoài phạm vi.
+- Feature export route **element** (`<Route path="users" … />`) để `AppRouter` đặt vào trong `Routes`.
+- Các trang được tải lazy bằng `React.lazy`; `MainLayout` và `AppRouter` cung cấp `Suspense` với `PageLoader`.
+- `AuthGuard` chuyển người dùng chưa đăng nhập về `/login` và giữ lại path, query và hash gốc; `GuestGuard` đưa người dùng đã đăng nhập quay về đúng vị trí đó.
+- Các mục navigation (sidebar, breadcrumb) khai báo trong `app/layouts/main/navigation.tsx`; mục đang active được suy ra từ URL.
+- Lỗi khi render được `core/error/ErrorBoundary` bắt và hiển thị `ErrorFallback` của App.
 
-```typescript
-import { useUsers } from '../hooks/useUsers';
-import type { User } from '../types';
+## 10. Quyền sở hữu state
+
+| State                                     | Nơi sở hữu                          |
+| ----------------------------------------- | ----------------------------------- |
+| Dữ liệu server và cache                   | TanStack Query                      |
+| Xác thực, access token, session id        | Zustand (`core/auth`), trong bộ nhớ |
+| Filter, sort, trang, page size đã áp dụng | URL search parameters               |
+| Giá trị form và validate                  | React Hook Form + Zod               |
+| Bản nháp, dialog đang mở, lựa chọn        | State cục bộ của React              |
+
+Nguyên tắc: giữ state gần nơi dùng, không chép dữ liệu server vào Zustand, và dùng URL cho những gì cần giữ khi Back/Forward hoặc cần chia sẻ được.
+
+## 11. Luồng API, lỗi và session
+
+### Luồng API
+
+```mermaid
+flowchart LR
+  Page[Trang của feature] --> Hook[Hook của feature<br/>useQuery / useMutation]
+  Hook --> Api[Hàm API của feature]
+  Api --> Http[Core httpClient<br/>Axios]
+  Http --> Backend[(Backend hoặc MSW)]
 ```
 
-Avoid deep imports into feature internals and unnecessary barrel files.
+- `core/http/http-client.ts` lấy base URL và timeout từ env, gắn header `Authorization: Bearer <token>` và từ chối request có origin khác `VITE_API_BASE_URL` (đây là chốt chặn theo URL đã cấu hình, không bảo vệ trước mọi redirect hay adapter tùy biến).
+- Mọi lỗi được chuẩn hóa thành `AppError` (`kind`: `http`, `network`, `timeout`, `cancelled`, `unknown`, kèm `status`). Feature đọc `kind`/`status` và hiển thị thông báo an toàn của riêng mình; không hiển thị payload thô từ backend.
+- Chính sách retry của query (`app/providers/query-client.ts`): tối đa hai lần retry cho lỗi mạng, timeout và 5xx; không retry với 4xx, request bị hủy hoặc lỗi không xác định. Mutation không bao giờ retry.
 
-## 9. State Management Strategy
+### Luồng xác thực và session
 
-State should be managed according to its responsibility and scope.
+- `setSession` lưu user và access token trong bộ nhớ và tạo một `sessionId` ngẫu nhiên mới (không suy ra từ token). Reload trang sẽ mất session.
+- `app/providers/session-lifecycle.ts` hủy và xóa toàn bộ query cache mỗi khi `sessionId` thay đổi (login, logout, login lại). Cập nhật token trong cùng session thì giữ cache.
+- Query key chứa `sessionId`, không bao giờ chứa token: `['users', sessionId, 'list', params]`.
+- Mutation nhận `sessionId` được ghi lại tại thời điểm người dùng thao tác. `mutationFn` gọi `assertActiveSession` ngay trước khi gọi API; cập nhật cache và thông báo chỉ chạy khi session đó vẫn còn active (`core/auth/session-scope.ts`).
+- Request interceptor được đăng ký dạng synchronous, nên token được đọc trong cùng call stack với bước kiểm tra session.
+- 401 chỉ xóa session nếu request được gửi bởi session hiện tại (theo dõi theo từng request config). 401 đến muộn từ session cũ, kể cả dùng cùng token, không đăng xuất session mới. 403 không bao giờ đăng xuất.
+- Request đã được backend nhận thì không thể hoàn tác bằng logout.
 
-| State Type            | Solution              |
-| --------------------- | --------------------- |
-| Local component state | useState / useReducer |
-| Shared client state   | Zustand               |
-| Remote server state   | TanStack Query        |
-| Form state            | React Hook Form       |
-| URL state             | React Router          |
+**Tương lai** (cần contract với backend): đăng nhập thật, refresh token, session lưu bền, phân quyền theo vai trò. Session ở frontend không phải ranh giới bảo mật; backend phải kiểm tra quyền cho mọi request.
 
-### Principles
+## 12. Quy ước styling và viết code
 
-- Keep state as close as possible to its consumers.
-- Do not move local state into global stores unnecessarily.
-- Do not duplicate server state in Zustand.
-- Use TanStack Query for server-state caching and synchronization.
-- Use React Hook Form as the single source of truth for form state.
+- Style toàn cục trong `app/styles/`; style của component trong file `*.module.scss` đặt cạnh component; token theme Ant Design trong `app/providers/antd-theme.ts`.
+- Dùng trực tiếp component Ant Design; không bọc wrapper khi không thêm hành vi; chưa dùng biến SCSS toàn cục hay design system khi chưa cần.
 
-## 10. API Integration Strategy
+| Thành phần       | Quy ước                                           |
+| ---------------- | ------------------------------------------------- |
+| Component / file | `PascalCase` / `PascalCase.tsx`                   |
+| Hook / file      | `useCamelCase` / `useCamelCase.ts`                |
+| Module khác      | `kebab-case.ts` (`query-keys.ts`, `users.api.ts`) |
+| Hàm, biến        | `camelCase`                                       |
+| Type             | `PascalCase`                                      |
+| Hằng số toàn cục | `UPPER_SNAKE_CASE`                                |
+| Thư mục          | `kebab-case`                                      |
+| Test             | `<Subject>.test.ts(x)` đặt cạnh đối tượng         |
 
-Axios provides the centralized HTTP client in the Core Layer.
+TypeScript chạy strict (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`); `any` là lỗi lint; bắt buộc `import type` cho type.
 
-Business-specific API functions belong to their respective features.
+## 13. Quyết định về tầng Shared
 
-The intended data flow is:
+Code chỉ được chuyển vào Shared khi cùng một hành vi chung, không mang nghiệp vụ, đã có nhiều nơi dùng.
 
-Page → Feature Hook → Feature API → Core HTTP Client → Backend
+| Ứng viên                     | Nơi dùng                                       | Quyết định                                                  |
+| ---------------------------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| Spinner khi tải route        | AppRouter, MainLayout, AuthLayout (Suspense)   | Tách ra: `shared/ui/page-loader/PageLoader`                 |
+| Format ngày                  | Chỉ UsersTable                                 | Không tách: chỉ một nơi dùng                                |
+| Hook debounce                | Chỉ phần search của UsersPage                  | Không tách: chỉ một nơi dùng                                |
+| Hiển thị lỗi kèm retry       | ErrorFallback (toàn trang), UsersPage (inline) | Không tách: khác ngữ nghĩa và bố cục                        |
+| Option chọn role/status      | UsersFilter, UserForm                          | Không đưa vào Shared: giá trị nghiệp vụ thuộc feature Users |
+| Wrapper component Ant Design | —                                              | Không làm: không thêm hành vi gì                            |
 
-UI components should receive data and event handlers through props rather than directly calling business APIs.
+Không chuyển code vào Shared hay Core để "chuẩn bị" cho việc tái sử dụng; chỉ chuyển khi xuất hiện nơi dùng thật thứ hai và code không mang ý nghĩa nghiệp vụ.
 
-Avoid unnecessary service or repository abstractions when feature API functions are sufficient.
+## 14. Chiến lược test
 
-## 11. Routing
+- Vitest + React Testing Library trong jsdom; MSW (Node) chỉ mock tầng mạng, request không có handler sẽ làm test fail.
+- Test đặt cạnh đối tượng được test. Test tích hợp dùng hook, hàm API của feature và HTTP client của Core thật.
+- Mỗi test bắt đầu với QueryClient mới, dữ liệu mock được reset, handler được reset và session đã bị xóa.
 
-The application uses React Router in Declarative Mode with BrowserRouter, Routes, and Route.
+Chi tiết: [testing.md](testing.md).
 
-The App Layer owns the root router, application layouts, and route guards.
+## 15. Chất lượng code và quản trị kiến trúc
 
-Each feature owns its route definitions.
+Công cụ: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build`; Husky chạy lint-staged khi commit.
 
-Feature routes are exposed through the feature's public API (index.ts).
+Quy tắc kiến trúc **không được kiểm tra tự động**: không có dependency-cruiser hay rule lint nào cho ranh giới giữa các tầng. Việc tuân thủ dựa vào tài liệu này, code review (checklist trong [development-guide.md](development-guide.md#checklist-review-code)) và các quy tắc cho AI assistant. Rà soát thủ công có thể bỏ sót vi phạm; có thể bổ sung rule lint ranh giới sau này nếu team lớn lên.
 
-The App Router explicitly composes feature routes using JSX.
+Câu hỏi cho mọi thay đổi kiến trúc:
 
-Protected routes are managed by AuthGuard.
+- Có giữ được tính độc lập của feature và trách nhiệm của từng tầng không?
+- Có thêm dependency hay lớp trừu tượng nào mà chưa có use case cụ thể không?
+- Module bị ảnh hưởng có còn test riêng được không?
 
-Guest-only routes are managed by GuestGuard.
+## 16. Rà soát kiến trúc cuối (Day 5)
 
-Nested routes and layouts use Outlet.
+Rà soát thủ công bằng cách tìm kiếm trong repository mọi lệnh import không thuộc test trong `src/`:
 
-Route-level code splitting is implemented using React.lazy and Suspense.
+- `core/*` chỉ import `core/*`, `axios`, `zod`, `zustand`, `react`.
+- `shared/*` chỉ import `antd`.
+- `features/users/*` import `@/core/auth/auth.store`, `@/core/auth/session-scope`, `@/core/error/app-error`, `@/core/http/http-client` và module của chính nó. Không import Shared hay App.
+- `app/*` chỉ import Core, Shared và `@/features/users` (public API). `AppRouter` là nơi duy nhất dùng feature.
+- Component hiển thị không import module API, hook hay store nào.
 
-Rendering errors are handled by React Error Boundaries.
+Không tìm thấy vi phạm. Đây là bằng chứng từ việc tìm kiếm và đọc code, không phải một sự bảo đảm.
 
-Server state and API lifecycle management are handled by TanStack Query.
+## 17. Đánh đổi và những gì không làm
 
-Data Router APIs, including createBrowserRouter, loaders, and actions, are outside the scope of Architecture v1.0.
+Các đánh đổi được chấp nhận trong v1.0:
 
-## 12. Styling Strategy
+- Quản trị thủ công thay vì kiểm tra ranh giới tự động (ít công cụ hơn, phụ thuộc nhiều hơn vào review).
+- Route của feature là JSX element (lắp ráp đơn giản; không có hệ thống metadata cho route).
+- Session trong bộ nhớ (không lưu bền hay refresh cho đến khi có contract với backend).
 
-The platform uses SCSS and CSS Modules.
-
-### Conventions
-
-- Global styles belong to app/styles/.
-- Component-specific styles use *.module.scss.
-- Feature styles remain within their respective features.
-- Shared component styles remain close to their components.
-- Ant Design theme customization is centralized at the application level.
-
-Do not wrap Ant Design components unless a concrete reusable requirement exists.
-
-Do not introduce global variables, mixins, or a design system before they are needed.
-
-## 13. Coding Conventions
-
-### Naming Conventions
-
-| Element          | Convention                |
-| ---------------- | ------------------------- |
-| React Component  | PascalCase                |
-| Component File   | PascalCase.tsx            |
-| React Hook       | useCamelCase              |
-| Hook File        | useCamelCase.ts           |
-| Function         | camelCase                 |
-| Variable         | camelCase                 |
-| Type / Interface | PascalCase                |
-| Global Constant  | UPPER_SNAKE_CASE          |
-| Directory        | kebab-case                |
-| CSS Module       | ComponentName.module.scss |
-
-### TypeScript Conventions
-
-- Enable strict mode.
-- Avoid explicit any.
-- Use explicit type imports.
-- Prefer const when reassignment is unnecessary.
-- Use strict equality operators.
-- Avoid unnecessary type assertions.
-
-### Component Conventions
-
-- Prefer functional components.
-- Separate business logic from presentation where appropriate.
-- Use descriptive names.
-- Keep components focused on their responsibilities.
-- Avoid premature abstraction.
-
-## 14. Code Quality
-
-The platform uses the following tools:
-
-- TypeScript for static type checking.
-- ESLint for code quality and coding rules.
-- Prettier for consistent formatting.
-- EditorConfig for editor consistency.
-- Husky and lint-staged for pre-commit validation.
-
-Available commands:
-
-```bash
-npm run lint
-npm run lint:fix
-npm run format
-npm run format:check
-npm run typecheck
-npm run build
-```
-
-Architecture compliance is maintained through documentation, code review, and AI-assisted development guidelines.
-
-Automated architecture dependency enforcement is outside the scope of v1.0.
-
-## 15. Testing Strategy
-
-The platform uses Vitest and React Testing Library.
-
-Testing principles:
-
-- Features should be independently testable.
-- Test observable behavior rather than implementation details.
-- Prioritize business logic, user interactions, and critical workflows.
-- Mock external dependencies when appropriate.
-- Keep feature-specific tests close to their feature.
-
-Testing infrastructure will be configured during platform implementation.
-
-## 16. Architecture Governance
-
-Every architectural change should be evaluated against the following questions:
-
-- Does it preserve feature independence?
-- Does it respect layer responsibilities?
-- Does it introduce an unnecessary dependency?
-- Does it improve maintainability or reusability?
-- Is the abstraction required by a concrete use case?
-- Can the affected module be tested independently?
-
-Architecture decisions should be reviewed and documented when significant changes are introduced.
-
-## 17. Scope and Non-Goals
-
-The following are outside the initial v1.0 scope:
-
-- Micro-frontend architecture.
-- Custom event bus.
-- Full custom design system.
-- Unnecessary UI component wrappers.
-- Automated architecture dependency enforcement.
-- Internationalization without concrete requirements.
-- Storybook.
-- End-to-end testing infrastructure.
-
-These capabilities may be introduced in future versions when justified by actual project requirements.
-
-## 18. Architecture Status
-
-Version: 1.0
-
-Status: Initial architecture baseline
-
-The architecture defines the foundation for subsequent platform implementation.
-
-Application-level capabilities, sample business features, and testing infrastructure will be developed incrementally.
-
-## Application & Core Foundation
-
-The application foundation provides the essential infrastructure required to develop and integrate independent business features.
-
-### Application Composition
-
-The App Layer is responsible for composing application providers, routing, layouts, navigation, and feature modules.
-
-The application uses React Router in Declarative Mode with BrowserRouter, Routes, Route, and Outlet.
-
-### Authentication
-
-Authentication state is managed by Zustand.
-
-- Access tokens and user information are stored in memory.
-- AuthGuard protects authenticated routes.
-- GuestGuard protects guest-only routes.
-- Session changes trigger query cache cleanup.
-- Authentication persistence and token refresh are deferred until backend integration.
-
-### HTTP Infrastructure
-
-A centralized Axios instance provides environment-based configuration, authorization headers, request timeout, response interception, and error normalization.
-
-Feature-specific API definitions remain within their respective feature modules.
-
-The authenticated HTTP client is restricted to the configured API origin.
-
-### Application Layouts
-
-The application provides two reusable layouts:
-
-- MainLayout: authenticated application shell with header, sidebar, breadcrumb, content, and footer.
-- AuthLayout: dedicated layout for authentication pages.
-
-Feature pages are rendered through nested routes and Outlet without importing application layouts directly.
-
-### Navigation
-
-Navigation configuration is managed centrally within the App Layer.
-
-Active navigation items and breadcrumbs are derived from the current URL.
-
-### Loading and Error Handling
-
-React.lazy and Suspense provide route-level code splitting and loading states.
-
-React Error Boundaries handle rendering failures. API errors are normalized and handled through the HTTP infrastructure and feature-level server state management.
-
-### Current Limitations
-
-- Authentication is currently demonstrated using development-only mock sessions.
-- Real backend authentication and authorization are not implemented.
-- Role-based navigation and permission management are outside the current scope.
-- Session persistence and refresh token handling require a backend contract.
-- Automated testing and sample feature implementation are scheduled for subsequent development phases.
+Ngoài phạm vi: micro-frontend, event bus, framework CRUD chung, design system đầy đủ, wrapper component, kiểm tra dependency tự động, i18n, Storybook, test end-to-end, API data router.

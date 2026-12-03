@@ -1,10 +1,11 @@
-import { Flex, Spin } from 'antd';
 import { lazy, Suspense } from 'react';
 
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import { AuthLayout } from '@/app/layouts/auth/AuthLayout';
 import { MainLayout } from '@/app/layouts/main/MainLayout';
+import { usersRoutes } from '@/features/users';
+import { PageLoader } from '@/shared/ui/page-loader/PageLoader';
 
 import { AuthGuard } from './guards/AuthGuard';
 import { GuestGuard } from './guards/GuestGuard';
@@ -25,13 +26,7 @@ const DashboardPage = lazy(() =>
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <Suspense
-        fallback={
-          <Flex align="center" justify="center" style={{ minHeight: '100vh' }}>
-            <Spin size="large" />
-          </Flex>
-        }
-      >
+      <Suspense fallback={<PageLoader minHeight="100vh" />}>
         <Routes>
           {/* Default Route */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -48,7 +43,8 @@ export function AppRouter() {
             <Route element={<MainLayout />}>
               <Route path="dashboard" element={<DashboardPage />} />
 
-              {/* Feature Routes - Day 3 */}
+              {/* Feature Routes */}
+              {usersRoutes}
             </Route>
           </Route>
 

@@ -1,0 +1,4 @@
+# Check out text files with LF on every platform, matching .editorconfig and Prettier
+# (endOfLine: lf). Without this, core.autocrlf=true on Windows produces CRLF files that
+# fail `npm run format:check` on a fresh clone.
+* text=auto eol=lf

@@ -13,7 +13,8 @@ import { usersData } from '../data/users.data';
 
 const BASE_URL = `${env.apiBaseUrl.replace(/\/+$/, '')}/users`;
 
-const RESPONSE_DELAY = 500;
+// Simulated latency for the browser mock; tests run without delay.
+const RESPONSE_DELAY = import.meta.env.MODE === 'test' ? 0 : 500;
 
 const usersQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
@@ -33,6 +34,11 @@ const usersQuerySchema = z.object({
 });
 
 let users = usersData.map((user) => ({ ...user }));
+
+/** Restores the mutable mock database to the seed data. Used by tests. */
+export function resetMockUsers() {
+  users = usersData.map((user) => ({ ...user }));
+}
 
 function isAuthenticated(request: Request): boolean {
   return request.headers.get('Authorization') === 'Bearer demo-access-token';

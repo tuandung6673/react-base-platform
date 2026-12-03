@@ -32,5 +32,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "mocks"]
+  "include": ["src", "mocks", "tests"]
 }
