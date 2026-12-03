@@ -8,6 +8,11 @@ const envSchema = z.object({
   }),
 
   VITE_API_TIMEOUT: z.coerce.number().int().positive(),
+
+  VITE_ENABLE_MOCK: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 const result = envSchema.safeParse(import.meta.env);
@@ -22,6 +27,7 @@ export const env = Object.freeze({
   appName: result.data.VITE_APP_NAME,
   apiBaseUrl: result.data.VITE_API_BASE_URL,
   apiTimeout: result.data.VITE_API_TIMEOUT,
+  enableMock: result.data.VITE_ENABLE_MOCK,
   isDevelopment: import.meta.env.DEV,
   isProduction: import.meta.env.PROD,
   mode: import.meta.env.MODE,

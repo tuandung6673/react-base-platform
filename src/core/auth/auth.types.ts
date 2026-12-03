@@ -13,6 +13,7 @@ export type AuthStatus = 'authenticated' | 'unauthenticated';
 export interface AuthState {
   user: AuthUser | null;
   accessToken: string | null;
+  sessionId: string | null;
   status: AuthStatus;
 }
 
