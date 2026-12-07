@@ -1,4 +1,4 @@
-import { productsHandlers } from './handlers/products.handlers';
-import { usersHandlers } from './handlers/users.handlers';
+import type { RequestHandler } from 'msw';
 
-export const handlers = [...usersHandlers, ...productsHandlers];
+/** Register each feature's mock handlers here, e.g. `[...ordersHandlers]`. */
+export const handlers: RequestHandler[] = [];

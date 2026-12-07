@@ -4,8 +4,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import { AuthLayout } from '@/app/layouts/auth/AuthLayout';
 import { MainLayout } from '@/app/layouts/main/MainLayout';
-import { productsRoutes } from '@/features/products';
-import { usersRoutes } from '@/features/users';
 import { PageLoader } from '@/shared/ui/page-loader/PageLoader';
 
 import { AuthGuard } from './guards/AuthGuard';
@@ -44,9 +42,7 @@ export function AppRouter() {
             <Route element={<MainLayout />}>
               <Route path="dashboard" element={<DashboardPage />} />
 
-              {/* Feature Routes */}
-              {usersRoutes}
-              {productsRoutes}
+              {/* Feature Routes: add each feature's public route export here */}
             </Route>
           </Route>
 

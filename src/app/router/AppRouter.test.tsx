@@ -19,30 +19,29 @@ describe('AppRouter', () => {
   });
 
   it('redirects an unauthenticated visit to login and returns to the full URL', async () => {
-    const { user } = renderAppAt('/users?status=inactive#top');
+    const { user } = renderAppAt('/dashboard?tab=activity#top');
 
     const login = await screen.findByRole('button', { name: 'Mock Login' });
     expect(window.location.pathname).toBe('/login');
 
     await user.click(login);
 
-    expect(await screen.findByRole('heading', { name: 'Users Management' })).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/users');
-    expect(window.location.search).toBe('?status=inactive');
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/dashboard');
+    expect(window.location.search).toBe('?tab=activity');
     expect(window.location.hash).toBe('#top');
-    expect(await screen.findByText('Total 13 users')).toBeInTheDocument();
   });
 
-  it('renders the lazily loaded users page with its breadcrumb', async () => {
-    renderAppAt('/users', true);
+  it('renders the lazily loaded dashboard page with its breadcrumb', async () => {
+    renderAppAt('/dashboard', true);
 
-    expect(await screen.findByRole('heading', { name: 'Users Management' })).toBeInTheDocument();
-    expect(screen.getByText('Users', { selector: '.ant-breadcrumb *' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.getByText('Dashboard', { selector: '.ant-breadcrumb *' })).toBeInTheDocument();
   });
 
   it('returns to login after logout', async () => {
-    const { user } = renderAppAt('/users', true);
-    await screen.findByRole('heading', { name: 'Users Management' });
+    const { user } = renderAppAt('/dashboard', true);
+    await screen.findByRole('heading', { name: 'Dashboard' });
 
     await user.click(screen.getByRole('button', { name: 'User menu' }));
     await user.click(await screen.findByText('Logout'));

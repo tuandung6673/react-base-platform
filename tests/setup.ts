@@ -1,11 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import { useAuthStore } from '@/core/auth/auth.store';
 
-import { resetMockProducts } from '../mocks/handlers/products.handlers';
-import { resetMockUsers } from '../mocks/handlers/users.handlers';
 import { server } from '../mocks/server';
 import { cleanupTestQueryClients } from './render-with-providers';
 
@@ -43,11 +41,6 @@ if (!('ResizeObserver' in window)) {
 // Any request without a handler fails the test instead of reaching a real network.
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
-});
-
-beforeEach(() => {
-  resetMockUsers();
-  resetMockProducts();
 });
 
 afterEach(() => {
