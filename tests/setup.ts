@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 
 import { useAuthStore } from '@/core/auth/auth.store';
 
+import { resetMockProducts } from '../mocks/handlers/products.handlers';
 import { resetMockUsers } from '../mocks/handlers/users.handlers';
 import { server } from '../mocks/server';
 import { cleanupTestQueryClients } from './render-with-providers';
@@ -46,6 +47,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   resetMockUsers();
+  resetMockProducts();
 });
 
 afterEach(() => {

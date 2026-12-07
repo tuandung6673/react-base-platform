@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import { AuthLayout } from '@/app/layouts/auth/AuthLayout';
 import { MainLayout } from '@/app/layouts/main/MainLayout';
+import { productsRoutes } from '@/features/products';
 import { usersRoutes } from '@/features/users';
 import { PageLoader } from '@/shared/ui/page-loader/PageLoader';
 
@@ -45,6 +46,7 @@ export function AppRouter() {
 
               {/* Feature Routes */}
               {usersRoutes}
+              {productsRoutes}
             </Route>
           </Route>
 

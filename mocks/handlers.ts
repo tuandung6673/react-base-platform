@@ -1,3 +1,4 @@
+import { productsHandlers } from './handlers/products.handlers';
 import { usersHandlers } from './handlers/users.handlers';
 
-export const handlers = [...usersHandlers];
+export const handlers = [...usersHandlers, ...productsHandlers];

@@ -1,0 +1,16 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+@media (max-width: 576px) {
+  .page {
+    gap: 16px;
+  }
+}

@@ -6,6 +6,7 @@ describe('getActiveNavigationItem', () => {
   it('matches a route and its nested paths', () => {
     expect(getActiveNavigationItem('/users')?.key).toBe('users');
     expect(getActiveNavigationItem('/users/42')?.key).toBe('users');
+    expect(getActiveNavigationItem('/products/7')?.key).toBe('products');
     expect(getActiveNavigationItem('/dashboard')?.key).toBe('dashboard');
   });
 

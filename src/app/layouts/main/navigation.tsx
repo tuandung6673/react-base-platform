@@ -1,4 +1,4 @@
-import { DashboardOutlined, TeamOutlined } from '@ant-design/icons';
+import { DashboardOutlined, ShoppingOutlined, TeamOutlined } from '@ant-design/icons';
 
 import type { ReactNode } from 'react';
 
@@ -21,6 +21,12 @@ export const navigationItems: NavigationItem[] = [
     label: 'Users',
     path: '/users',
     icon: <TeamOutlined />,
+  },
+  {
+    key: 'products',
+    label: 'Products',
+    path: '/products',
+    icon: <ShoppingOutlined />,
   },
 ];
 
