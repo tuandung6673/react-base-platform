@@ -4,7 +4,7 @@ import { getActiveSessionId, isActiveSession } from '@/core/auth/session-scope';
 
 import { CategoryDetailForm } from '../components/CategoryDetailForm';
 import { useSaveCategoryDetail } from '../hooks/useCategoryMutations';
-import { useCategoryDetail } from '../hooks/useCategoryQueries';
+import { useCategories, useCategoryDetail } from '../hooks/useCategoryQueries';
 
 const SAVE_ERROR = 'Không lưu được. Vui lòng kiểm tra lại và thử lại.';
 
@@ -23,6 +23,7 @@ export function CategoryDetailEditor({
   const query = useCategoryDetail(id);
   const mutation = useSaveCategoryDetail();
   const record = query.data;
+  const parent = useCategories().data?.find((category) => category.id === categoryId);
 
   const initialValues =
     id === '' ? { name: '', size: '' } : record && { name: record.name, size: record.size ?? '' };
@@ -31,6 +32,7 @@ export function CategoryDetailEditor({
     <CategoryDetailForm
       title={id ? 'Sửa loại chi tiết' : 'Thêm loại chi tiết'}
       initialValues={initialValues}
+      parentName={parent?.name ?? ''}
       loadError={query.isError && record === undefined}
       saving={mutation.isPending}
       saveError={mutation.isError ? SAVE_ERROR : null}

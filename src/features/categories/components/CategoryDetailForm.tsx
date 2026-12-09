@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Form, Input } from 'antd';
+import { Form, Input, Select } from 'antd';
 import { Controller, useForm } from 'react-hook-form';
 
 import { categoryDetailFormSchema } from '../schemas/category.schema';
@@ -10,15 +10,29 @@ import type { FormModalProps } from './FormModal';
 
 interface CategoryDetailFormProps extends FormModalProps {
   initialValues: CategoryDetailFormValues | undefined;
+  /** Shown read-only for context; it is not a form value. */
+  parentName: string;
   onSubmit: (values: CategoryDetailFormValues) => void;
 }
 
-const FIELDS = [
-  { name: 'name', label: 'Tên loại chi tiết', placeholder: 'Apple Watch Series 10' },
-  { name: 'size', label: 'Kích thước', placeholder: '42mm,46mm' },
-] as const;
+/** The API keeps sizes as one comma-separated string; the UI shows one chip per size. */
+function toSizes(value: string) {
+  return value
+    .split(',')
+    .map((size) => size.trim())
+    .filter((size) => size !== '');
+}
 
-export function CategoryDetailForm({ initialValues, onSubmit, ...modal }: CategoryDetailFormProps) {
+function fromSizes(sizes: string[]) {
+  return [...new Set(sizes.flatMap(toSizes))].join(',');
+}
+
+export function CategoryDetailForm({
+  initialValues,
+  parentName,
+  onSubmit,
+  ...modal
+}: CategoryDetailFormProps) {
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(categoryDetailFormSchema),
     values: initialValues,
@@ -32,28 +46,56 @@ export function CategoryDetailForm({ initialValues, onSubmit, ...modal }: Catego
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
     >
       <Form layout="vertical" component={false}>
-        {FIELDS.map(({ name, label, placeholder }) => (
-          <Controller
-            key={name}
-            name={name}
-            control={control}
-            render={({ field, fieldState }) => (
-              <Form.Item
-                label={label}
-                htmlFor={`category-detail-${name}`}
-                validateStatus={fieldState.error ? 'error' : undefined}
-                help={fieldState.error?.message}
-              >
-                <Input
-                  {...field}
-                  value={field.value ?? ''}
-                  id={`category-detail-${name}`}
-                  placeholder={placeholder}
-                />
-              </Form.Item>
-            )}
-          />
-        ))}
+        <Form.Item label="Loại" htmlFor="category-detail-parent">
+          <Input id="category-detail-parent" value={parentName} disabled />
+        </Form.Item>
+
+        <Controller
+          name="name"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Form.Item
+              label="Tên loại chi tiết"
+              htmlFor="category-detail-name"
+              validateStatus={fieldState.error ? 'error' : undefined}
+              help={fieldState.error?.message}
+            >
+              <Input
+                {...field}
+                value={field.value ?? ''}
+                id="category-detail-name"
+                placeholder="Apple Watch Series 10"
+              />
+            </Form.Item>
+          )}
+        />
+
+        <Controller
+          name="size"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Form.Item
+              label="Kích thước"
+              htmlFor="category-detail-size"
+              validateStatus={fieldState.error ? 'error' : undefined}
+              help={fieldState.error?.message}
+            >
+              <Select
+                ref={field.ref}
+                id="category-detail-size"
+                mode="tags"
+                value={toSizes(field.value ?? '')}
+                onChange={(sizes: string[]) => field.onChange(fromSizes(sizes))}
+                onBlur={field.onBlur}
+                tokenSeparators={[',']}
+                open={false}
+                suffixIcon={null}
+                placeholder="42mm, 46mm, 13inch, 15inch"
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+          )}
+        />
       </Form>
     </FormModal>
   );

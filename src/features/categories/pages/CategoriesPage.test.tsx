@@ -111,6 +111,26 @@ describe('CategoriesPage', () => {
     ]);
   });
 
+  it('updates the preview when a link is pasted and offers an image picker', async () => {
+    const { user } = renderPage('/categories/them-moi');
+    const link = await screen.findByLabelText('Đường dẫn ảnh');
+    expect(screen.getByText('Chưa có ảnh')).toBeInTheDocument();
+
+    await user.click(link);
+    await user.paste('https://example.com/watch.png');
+    expect(await screen.findByRole('img', { name: 'Xem trước ảnh' })).toHaveAttribute(
+      'src',
+      'https://example.com/watch.png',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Chọn ảnh' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByRole('tab', { name: 'Chọn từ Firebase' })).toBeInTheDocument();
+    expect(dialog.getByText('Đang phát triển')).toBeInTheDocument();
+    await user.click(dialog.getByRole('tab', { name: 'Chọn từ máy' }));
+    expect(await dialog.findByText('Bấm hoặc kéo thả ảnh vào đây')).toBeInTheDocument();
+  });
+
   it('loads the record before editing and sends its id', async () => {
     const bodies = captureBodies('/Category/PostCategory');
     const { user } = renderPage();
@@ -136,11 +156,54 @@ describe('CategoriesPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Thêm loại chi tiết cho iPad' }));
     const dialog = within(await screen.findByRole('dialog'));
+    const parent = dialog.getByLabelText('Loại');
+    expect(parent).toHaveValue('iPad');
+    expect(parent).toBeDisabled();
     await user.type(dialog.getByLabelText('Tên loại chi tiết'), 'iPad Pro');
     await user.click(dialog.getByRole('button', { name: 'Lưu' }));
 
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0]).toEqual({ id: '', category_id: 'c2', name: 'iPad Pro', size: '' });
+  });
+
+  it('turns each entered size into a chip and sends them comma-separated', async () => {
+    const bodies = captureBodies('/CategoryDetail/PostCategoryDetail');
+    const { user } = renderPage();
+    await screen.findByText('Watch');
+
+    await user.click(screen.getByRole('button', { name: 'Thêm loại chi tiết cho iPad' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.type(dialog.getByLabelText('Tên loại chi tiết'), 'iPad Pro');
+    const size = dialog.getByLabelText('Kích thước');
+    await user.type(size, '11inch{Enter}');
+    await user.type(size, '13inch{Enter}');
+
+    expect(dialog.getByTitle('11inch')).toBeInTheDocument();
+    expect(dialog.getByTitle('13inch')).toBeInTheDocument();
+    // Enter adds a chip and must not submit the form.
+    expect(bodies).toHaveLength(0);
+
+    await user.click(dialog.getByRole('button', { name: 'Lưu' }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ size: '11inch,13inch' });
+  });
+
+  it('shows the parent category when editing a detail type', async () => {
+    const { user } = renderPage();
+    await screen.findByText('Watch');
+    const [expand] = screen.getAllByRole('button', { name: 'Expand row' });
+    if (!expand) {
+      throw new Error('Expand button not found');
+    }
+    await user.click(expand);
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa Apple Watch Series 10' }));
+    const dialog = within(await screen.findByRole('dialog'));
+
+    expect(await dialog.findByLabelText('Loại')).toHaveValue('Watch');
+    expect(dialog.getByLabelText('Loại')).toBeDisabled();
+    expect(dialog.getByTitle('42mm')).toBeInTheDocument();
   });
 
   it('deletes only after confirmation', async () => {

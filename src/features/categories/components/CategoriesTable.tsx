@@ -1,4 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons';
+import { DownOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Image, Space, Table, Tag } from 'antd';
 
 import { RowActions } from './RowActions';
@@ -101,6 +101,16 @@ export function CategoriesTable({
       scroll={{ x: 800 }}
       locale={{ emptyText: loading ? <span /> : 'Chưa có loại sản phẩm' }}
       expandable={{
+        expandIcon: ({ expanded, onExpand, record }) => (
+          <Button
+            type="text"
+            size="small"
+            icon={expanded ? <MinusOutlined aria-hidden /> : <DownOutlined aria-hidden />}
+            aria-label={expanded ? 'Collapse row' : 'Expand row'}
+            aria-expanded={expanded}
+            onClick={(event) => onExpand(record, event)}
+          />
+        ),
         expandedRowRender: (category) => (
           <Table<CategoryDetail>
             rowKey="id"
