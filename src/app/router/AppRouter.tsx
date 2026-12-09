@@ -1,20 +1,16 @@
 import { lazy, Suspense } from 'react';
 
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes } from 'react-router';
 
-import { AuthLayout } from '@/app/layouts/auth/AuthLayout';
 import { MainLayout } from '@/app/layouts/main/MainLayout';
+import { authRoutes } from '@/features/auth';
+import { categoriesRoutes } from '@/features/categories';
 import { PageLoader } from '@/shared/ui/page-loader/PageLoader';
 
 import { AuthGuard } from './guards/AuthGuard';
 import { GuestGuard } from './guards/GuestGuard';
+import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
-
-const LoginPage = lazy(() =>
-  import('./pages/LoginPage').then((module) => ({
-    default: module.LoginPage,
-  })),
-);
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((module) => ({
@@ -27,22 +23,19 @@ export function AppRouter() {
     <BrowserRouter>
       <Suspense fallback={<PageLoader minHeight="100vh" />}>
         <Routes>
-          {/* Default Route */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          {/* Storefront */}
+          <Route path="/" element={<HomePage />} />
 
           {/* Guest Routes */}
-          <Route element={<GuestGuard />}>
-            <Route element={<AuthLayout />}>
-              <Route path="login" element={<LoginPage />} />
-            </Route>
-          </Route>
+          <Route element={<GuestGuard />}>{authRoutes}</Route>
 
-          {/* Protected Routes */}
-          <Route element={<AuthGuard />}>
+          {/* Admin: every route below requires the admin role */}
+          <Route path="admin" element={<AuthGuard requiredRole="admin" />}>
             <Route element={<MainLayout />}>
-              <Route path="dashboard" element={<DashboardPage />} />
+              <Route index element={<DashboardPage />} />
 
-              {/* Feature Routes: add each feature's public route export here */}
+              {/* Feature Routes */}
+              {categoriesRoutes}
             </Route>
           </Route>
 

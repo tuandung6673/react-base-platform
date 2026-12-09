@@ -4,6 +4,7 @@ import { useAuthStore } from '@/core/auth/auth.store';
 
 export function GuestGuard() {
   const status = useAuthStore((state) => state.status);
+  const role = useAuthStore((state) => state.user?.role);
   const location = useLocation();
 
   if (status === 'authenticated') {
@@ -16,7 +17,9 @@ export function GuestGuard() {
       !from.includes('\\') &&
       !/^\/login(?:[/?#]|$)/i.test(from)
         ? from
-        : '/dashboard';
+        : role === 'admin'
+          ? '/admin'
+          : '/';
 
     return <Navigate to={redirectTo} replace />;
   }

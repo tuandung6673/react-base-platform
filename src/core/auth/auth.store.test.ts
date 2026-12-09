@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { useAuthStore } from './auth.store';
 
 const session = {
-  user: { id: '1', name: 'Demo User' },
+  user: { id: '1', name: 'Demo User', role: 'admin' as const },
   accessToken: 'token-a',
 };
 

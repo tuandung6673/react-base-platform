@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'msw';
+import { authHandlers } from './handlers/auth.handlers';
+import { categoriesHandlers } from './handlers/categories.handlers';
 
-/** Register each feature's mock handlers here, e.g. `[...ordersHandlers]`. */
-export const handlers: RequestHandler[] = [];
+export const handlers = [...authHandlers, ...categoriesHandlers];

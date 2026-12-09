@@ -14,7 +14,7 @@ export function AppBreadcrumb() {
       items={[
         {
           title: (
-            <Link to="/">
+            <Link to="/admin">
               <HomeOutlined /> Home
             </Link>
           ),

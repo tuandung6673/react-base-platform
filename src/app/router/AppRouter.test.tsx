@@ -3,14 +3,24 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useAuthStore } from '@/core/auth/auth.store';
 
-import { renderWithProviders } from '../../../tests/render-with-providers';
+import { renderWithProviders, signInTestUser } from '../../../tests/render-with-providers';
 import { AppRouter } from './AppRouter';
 
 /** AppRouter owns a BrowserRouter, so routes are driven through jsdom's history. */
-function renderAppAt(url: string, authenticated = false) {
+function renderAppAt(url: string) {
   window.history.replaceState(null, '', url);
 
-  return renderWithProviders(<AppRouter />, { initialEntries: null, authenticated });
+  return renderWithProviders(<AppRouter />, { initialEntries: null });
+}
+
+async function signInWith(
+  user: ReturnType<typeof renderAppAt>['user'],
+  username: string,
+  password = 'secret',
+) {
+  await user.type(await screen.findByLabelText('Tên đăng nhập'), username);
+  await user.type(screen.getByLabelText('Mật khẩu'), password);
+  await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 }
 
 describe('AppRouter', () => {
@@ -18,46 +28,57 @@ describe('AppRouter', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('redirects an unauthenticated visit to login and returns to the full URL', async () => {
-    const { user } = renderAppAt('/dashboard?tab=activity#top');
+  it('sends a guest to login and returns an admin to the requested admin page', async () => {
+    const { user } = renderAppAt('/admin/categories');
 
-    const login = await screen.findByRole('button', { name: 'Mock Login' });
-    expect(window.location.pathname).toBe('/login');
+    await waitFor(() => expect(window.location.pathname).toBe('/login'));
+    await signInWith(user, 'admin');
 
-    await user.click(login);
-
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/dashboard');
-    expect(window.location.search).toBe('?tab=activity');
-    expect(window.location.hash).toBe('#top');
+    expect(await screen.findByRole('heading', { name: 'Loại sản phẩm' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/admin/categories');
+    expect(useAuthStore.getState().user?.role).toBe('admin');
   });
 
-  it('renders the lazily loaded dashboard page with its breadcrumb', async () => {
-    renderAppAt('/dashboard', true);
+  it('opens a category URL after login instead of the not found page', async () => {
+    const url = '/admin/categories/70d1bda9-4c0e-463d-b5a1-809ea639bb4c';
+    const { user } = renderAppAt(url);
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
-    expect(screen.getByText('Dashboard', { selector: '.ant-breadcrumb *' })).toBeInTheDocument();
+    await signInWith(user, 'admin');
+
+    expect(await screen.findByRole('heading', { name: 'Chi tiết loại' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe(url);
   });
 
-  it('returns to login after logout', async () => {
-    const { user } = renderAppAt('/dashboard', true);
-    await screen.findByRole('heading', { name: 'Dashboard' });
+  it('keeps a customer out of the admin area', async () => {
+    const { user } = renderAppAt('/admin/categories');
 
-    await user.click(screen.getByRole('button', { name: 'User menu' }));
-    await user.click(await screen.findByText('Logout'));
+    await signInWith(user, 'customer');
 
-    expect(await screen.findByRole('button', { name: 'Mock Login' })).toBeInTheDocument();
+    expect(await screen.findByText('Xin chào, customer')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('shows an error and stays signed out for a wrong password', async () => {
+    const { user } = renderAppAt('/login');
+
+    await signInWith(user, 'admin', 'wrong');
+
+    expect(await screen.findByText('Sai tên đăng nhập hoặc mật khẩu.')).toBeInTheDocument();
     expect(useAuthStore.getState().status).toBe('unauthenticated');
   });
 
-  it('redirects an authenticated visit to login back to the dashboard', async () => {
-    renderAppAt('/login', true);
+  it('returns to login after logout', async () => {
+    signInTestUser('admin');
+    const { user } = renderAppAt('/admin');
 
-    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'));
+    await user.click(await screen.findByRole('button', { name: /Đăng xuất/ }));
+
+    await waitFor(() => expect(window.location.pathname).toBe('/login'));
+    expect(useAuthStore.getState().status).toBe('unauthenticated');
   });
 
   it('shows the not found page for unknown routes', async () => {
-    renderAppAt('/does-not-exist', true);
+    renderAppAt('/does-not-exist');
 
     expect(
       await screen.findByText('Sorry, the page you visited does not exist.'),

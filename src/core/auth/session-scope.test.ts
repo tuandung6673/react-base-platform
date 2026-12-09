@@ -5,7 +5,7 @@ import { assertActiveSession, getActiveSessionId, isActiveSession } from './sess
 
 function login() {
   useAuthStore.getState().setSession({
-    user: { id: '1', name: 'Demo User' },
+    user: { id: '1', name: 'Demo User', role: 'admin' },
     accessToken: 'demo-access-token',
   });
 

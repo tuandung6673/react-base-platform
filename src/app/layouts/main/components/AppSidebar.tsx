@@ -1,3 +1,4 @@
+import { env } from '@/core/config/env';
 import { Menu } from 'antd';
 import { useLocation, useNavigate } from 'react-router';
 import styles from '../MainLayout.module.scss';
@@ -16,7 +17,7 @@ export function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
 
   return (
     <>
-      <div className={styles.logo}>{collapsed ? 'RP' : 'React Platform'}</div>
+      <div className={styles.logo}>{collapsed ? 'OP' : env.appName}</div>
       <nav aria-label="Main navigation">
         <Menu
           theme="dark"

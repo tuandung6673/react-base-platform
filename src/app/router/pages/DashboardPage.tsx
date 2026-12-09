@@ -1,10 +1,7 @@
-import { useAuthStore } from '@/core/auth/auth.store';
-import { CheckCircleOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined } from '@ant-design/icons';
 import { Card, Col, Flex, Row, Statistic, Typography } from 'antd';
 
 export function DashboardPage() {
-  const user = useAuthStore((state) => state.user);
-
   return (
     <Flex vertical gap={24}>
       <Typography.Title level={2} style={{ margin: 0 }}>
@@ -16,18 +13,9 @@ export function DashboardPage() {
             <Statistic title="Application" value="Running" prefix={<CheckCircleOutlined />} />
           </Card>
         </Col>
-        <Col xs={24} md={12}>
-          <Card>
-            <Statistic
-              title="Authentication"
-              value="Active"
-              prefix={<SafetyCertificateOutlined />}
-            />
-          </Card>
-        </Col>
       </Row>
       <Card>
-        <Typography.Title level={4}>Welcome, {user?.name}</Typography.Title>
+        <Typography.Title level={4}>Welcome</Typography.Title>
         <Typography.Text type="secondary">Your React Base Platform is ready.</Typography.Text>
       </Card>
     </Flex>

@@ -6,9 +6,10 @@ import { MemoryRouter } from 'react-router';
 
 import { useAuthStore } from '@/core/auth/auth.store';
 
+import type { UserRole } from '@/core/auth/auth.types';
 import type { ReactElement, ReactNode } from 'react';
 
-/** The token accepted by the mock backend (same as Mock Login). */
+/** The token accepted by the mock backend. */
 export const TEST_ACCESS_TOKEN = 'demo-access-token';
 
 const queryClients = new Set<QueryClient>();
@@ -38,9 +39,9 @@ export function cleanupTestQueryClients() {
 }
 
 /** Starts an authenticated session through the real auth store. Returns its session ID. */
-export function signInTestUser(): string {
+export function signInTestUser(role: UserRole = 'admin'): string {
   useAuthStore.getState().setSession({
-    user: { id: '1', name: 'Test User' },
+    user: { id: '1', name: 'Test User', role },
     accessToken: TEST_ACCESS_TOKEN,
   });
 

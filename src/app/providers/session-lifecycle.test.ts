@@ -9,7 +9,7 @@ const KEY = ['probe'];
 
 function login() {
   useAuthStore.getState().setSession({
-    user: { id: '1', name: 'Demo User' },
+    user: { id: '1', name: 'Demo User', role: 'admin' },
     accessToken: 'demo-access-token',
   });
 }

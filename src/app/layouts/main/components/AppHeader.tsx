@@ -1,12 +1,8 @@
+import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
+import { Button, Layout, Space, Typography } from 'antd';
+
 import { useAuthStore } from '@/core/auth/auth.store';
-import {
-  LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
-import type { MenuProps } from 'antd';
-import { Avatar, Button, Dropdown, Layout, Space, Typography } from 'antd';
+
 import styles from '../MainLayout.module.scss';
 
 interface AppHeaderProps {
@@ -18,15 +14,6 @@ export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
   const user = useAuthStore((state) => state.user);
   const clearSession = useAuthStore((state) => state.clearSession);
 
-  const userMenuItems: MenuProps['items'] = [
-    {
-      key: 'logout',
-      label: 'Logout',
-      icon: <LogoutOutlined />,
-      danger: true,
-    },
-  ];
-
   return (
     <Layout.Header className={styles.header}>
       <Button
@@ -36,26 +23,12 @@ export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
         onClick={onToggleSidebar}
       />
 
-      <Dropdown
-        trigger={['click']}
-        placement="bottomRight"
-        menu={{
-          items: userMenuItems,
-          onClick: ({ key }) => {
-            if (key === 'logout') {
-              clearSession();
-            }
-          },
-        }}
-      >
-        <Button type="text" className={styles.userTrigger} aria-label="User menu">
-          <Space>
-            <Avatar icon={<UserOutlined />} />
-
-            <Typography.Text>{user?.name ?? 'User'}</Typography.Text>
-          </Space>
+      <Space>
+        <Typography.Text>{user?.name}</Typography.Text>
+        <Button type="text" icon={<LogoutOutlined />} onClick={clearSession}>
+          Đăng xuất
         </Button>
-      </Dropdown>
+      </Space>
     </Layout.Header>
   );
 }

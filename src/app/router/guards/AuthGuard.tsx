@@ -1,10 +1,20 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
+
 import { useAuthStore } from '@/core/auth/auth.store';
 
-export function AuthGuard() {
+import type { UserRole } from '@/core/auth/auth.types';
+
+/**
+ * Protects routes by session token and, optionally, role. This is a UI restriction
+ * only: the backend must authorize every request on its own.
+ */
+export function AuthGuard({ requiredRole }: { requiredRole?: UserRole }) {
   const status = useAuthStore((state) => state.status);
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const role = useAuthStore((state) => state.user?.role);
   const location = useLocation();
-  if (status !== 'authenticated') {
+
+  if (status !== 'authenticated' || !accessToken) {
     return (
       <Navigate
         to="/login"
@@ -15,5 +25,10 @@ export function AuthGuard() {
       />
     );
   }
+
+  if (requiredRole && role !== requiredRole) {
+    return <Navigate to="/" replace />;
+  }
+
   return <Outlet />;
 }

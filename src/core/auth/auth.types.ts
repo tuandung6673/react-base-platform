@@ -1,6 +1,11 @@
+export const USER_ROLES = ['admin', 'customer'] as const;
+
+export type UserRole = (typeof USER_ROLES)[number];
+
 export interface AuthUser {
   id: string;
   name: string;
+  role: UserRole;
 }
 
 export interface AuthSession {
