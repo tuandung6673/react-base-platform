@@ -2,6 +2,7 @@ import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-desig
 import { Button, Layout, Space, Typography } from 'antd';
 
 import { useAuthStore } from '@/core/auth/auth.store';
+import { signOut } from '@/core/auth/session-api';
 
 import styles from '../MainLayout.module.scss';
 
@@ -12,7 +13,6 @@ interface AppHeaderProps {
 
 export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
   const user = useAuthStore((state) => state.user);
-  const clearSession = useAuthStore((state) => state.clearSession);
 
   return (
     <Layout.Header className={styles.header}>
@@ -25,7 +25,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
 
       <Space>
         <Typography.Text>{user?.name}</Typography.Text>
-        <Button type="text" icon={<LogoutOutlined />} onClick={clearSession}>
+        <Button type="text" icon={<LogoutOutlined />} onClick={() => void signOut()}>
           Đăng xuất
         </Button>
       </Space>

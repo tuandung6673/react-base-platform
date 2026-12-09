@@ -2,12 +2,12 @@ import { Button, Flex, Typography } from 'antd';
 import { Link } from 'react-router';
 
 import { useAuthStore } from '@/core/auth/auth.store';
+import { signOut } from '@/core/auth/session-api';
 import { env } from '@/core/config/env';
 
 /** Placeholder until the storefront is specified. */
 export function HomePage() {
   const user = useAuthStore((state) => state.user);
-  const clearSession = useAuthStore((state) => state.clearSession);
 
   return (
     <main>
@@ -19,7 +19,7 @@ export function HomePage() {
           <>
             <Typography.Text>Xin chào, {user.name}</Typography.Text>
             {user.role === 'admin' && <Link to="/admin">Vào trang quản trị</Link>}
-            <Button onClick={clearSession}>Đăng xuất</Button>
+            <Button onClick={() => void signOut()}>Đăng xuất</Button>
           </>
         ) : (
           <Link to="/login">Đăng nhập</Link>
